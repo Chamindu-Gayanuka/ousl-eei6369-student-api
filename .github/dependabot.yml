@@ -1,0 +1,16 @@
+# File: .github/dependabot.yml
+version: 2
+updates:
+  # 1. Weekly check for Java / Maven dependency CVEs in pom.xml
+  - package-ecosystem: "maven"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # 2. Weekly check for GitHub Actions workflow versions
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
