@@ -1,5 +1,6 @@
 package lk.ousl.student_api.controller;
 
+import lk.ousl.student_api.dto.StudentRequest;
 import lk.ousl.student_api.model.Student;
 import lk.ousl.student_api.repository.StudentRepository;
 import org.springframework.http.HttpStatus;
@@ -26,38 +27,44 @@ public class StudentController {
     }
 
     @GetMapping
-    public List<Student> getAllStudents() {
+    public List getAllStudents() {
         return studentRepository.findAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
+    public ResponseEntity getStudentById(@PathVariable Long id) {
         return studentRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
+    public ResponseEntity createStudent(@RequestBody StudentRequest request) {
+        Student student = new Student(
+                request.registrationNo(),
+                request.fullName(),
+                request.email(),
+                request.course()
+        );
         Student saved = studentRepository.save(student);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student updated) {
+    public ResponseEntity updateStudent(@PathVariable Long id, @RequestBody StudentRequest updated) {
         return studentRepository.findById(id)
                 .map(existing -> {
-                    existing.setRegistrationNo(updated.getRegistrationNo());
-                    existing.setFullName(updated.getFullName());
-                    existing.setEmail(updated.getEmail());
-                    existing.setCourse(updated.getCourse());
+                    existing.setRegistrationNo(updated.registrationNo());
+                    existing.setFullName(updated.fullName());
+                    existing.setEmail(updated.email());
+                    existing.setCourse(updated.course());
                     return ResponseEntity.ok(studentRepository.save(existing));
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
+    public ResponseEntity deleteStudent(@PathVariable Long id) {
         if (!studentRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
