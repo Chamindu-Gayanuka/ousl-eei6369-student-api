@@ -21,7 +21,7 @@
         <java.version>17</java.version>
 
         <!-- =================================================================== -->
-        <!-- SECURITY CVE FIXES FOR INTELLIJ IDEA (MEND.IO) & AQUA TRIVY SCANNER -->
+        <!-- SECURITY CVE FIXES FOR MEND.IO, SONARCLOUD SCA & AQUA TRIVY         -->
         <!-- =================================================================== -->
         <!-- 1. Fixes CVE-2026-133442 (8.8) in hibernate-core 7.4.15.Final -->
         <hibernate.version>7.4.17.Final</hibernate.version>
@@ -32,13 +32,16 @@
         <!-- 3. Fixes CVE-2026-134842 (8.1), CVE-2026-134841 (8.1) & TLS CVEs in PostgreSQL 42.7.14 -->
         <postgresql.version>42.7.15</postgresql.version>
 
+        <!-- 4. Fixes SonarCloud Dependency Risk CVE-2026-92877 (8.3 High XXE) in jaxb-core 4.0.9 -->
+        <glassfish-jaxb.version>4.0.10</glassfish-jaxb.version>
+
         <!-- SonarCloud JaCoCo XML Test Coverage Configuration -->
         <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
         <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml
         </sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
-    <!-- 4. Fixes CVE-2026-116486 (4.5) in transitive org.objenesis:objenesis:3.3 -->
+    <!-- 5. Fixes CVE-2026-116486 (4.5) in transitive org.objenesis:objenesis:3.3 -->
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -50,9 +53,16 @@
     </dependencyManagement>
 
     <dependencies>
+        <!-- Excludes unused HdrHistogram 2.2.2 (Fixes SonarCloud Dependency Risk CVE-2026-14686) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.hdrhistogram</groupId>
+                    <artifactId>HdrHistogram</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <dependency>
@@ -72,8 +82,7 @@
         </dependency>
 
         <!-- =================================================================== -->
-        <!-- TEST DEPENDENCIES (Excludes vulnerable 2013 android-json library!)  -->
-        <!-- Fixes CVE-2026-110974 (5.3) in android-json:0.0.20131108.vaadin1    -->
+        <!-- TEST DEPENDENCIES (Excludes android-json & unused HdrHistogram)     -->
         <!-- =================================================================== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -83,6 +92,10 @@
                 <exclusion>
                     <groupId>com.vaadin.external.google</groupId>
                     <artifactId>android-json</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.hdrhistogram</groupId>
+                    <artifactId>HdrHistogram</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
