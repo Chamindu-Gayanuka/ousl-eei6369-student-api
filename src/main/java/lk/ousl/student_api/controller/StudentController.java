@@ -27,19 +27,19 @@ public class StudentController {
     }
 
     @GetMapping
-    public List getAllStudents() {
+    public List<Student> getAllStudents() {
         return studentRepository.findAll();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity getStudentById(@PathVariable Long id) {
+    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
         return studentRepository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
-    public ResponseEntity createStudent(@RequestBody StudentRequest request) {
+    public ResponseEntity<Student> createStudent(@RequestBody StudentRequest request) {
         Student student = new Student(
                 request.registrationNo(),
                 request.fullName(),
@@ -51,7 +51,7 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity updateStudent(@PathVariable Long id, @RequestBody StudentRequest updated) {
+    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody StudentRequest updated) {
         return studentRepository.findById(id)
                 .map(existing -> {
                     existing.setRegistrationNo(updated.registrationNo());
@@ -64,7 +64,7 @@ public class StudentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity deleteStudent(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         if (!studentRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
